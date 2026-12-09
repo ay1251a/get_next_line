@@ -6,7 +6,7 @@
 /*   By: ael-asso <ael-asso@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 10:37:45 by ael-asso          #+#    #+#             */
-/*   Updated: 2026/12/02 13:36:12 by ael-asso         ###   ########.fr       */
+/*   Updated: 2026/12/09 16:28:47 by ael-asso         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -93,20 +93,21 @@ char	*extract_line(t_chunk **head, t_chunk **tail)
 	char	*line;
 	size_t	len;
 	size_t	i;
+	int		found;
 
-	len = line_length(*head, NULL);
+	len = line_length(*head, &found);
 	if (len == 0)
 		return (NULL);
 	line = malloc(len + 1);
 	if (!line)
 		return (NULL);
 	i = 0;
-	while (i < len)
+	while (i < len && *head)
 	{
 		line[i] = (*head)->data[(*head)->pos];
 		(*head)->pos++;
 		i++;
-		if ((*head)->pos == (*head)->len)
+		if (*head && (*head)->pos == (*head)->len)
 			remove_chunk(head, tail);
 	}
 	line[i] = '\0';

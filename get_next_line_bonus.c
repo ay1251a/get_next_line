@@ -6,7 +6,7 @@
 /*   By: ael-asso <ael-asso@student.1337.ma>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/02 20:38:23 by ael-asso          #+#    #+#             */
-/*   Updated: 2026/12/02 20:44:27 by ael-asso         ###   ########.fr       */
+/*   Updated: 2026/12/09 16:31:26 by ael-asso         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -86,7 +86,7 @@ static int	fill_until_newline(int fd, t_fd_state *state)
 		if (b_read == 0)
 			state->eof = 1;
 		else
-			line_length(state->tail, &found_newline);
+			line_length(state->head, &found_newline);
 	}
 	return (0);
 }
@@ -97,23 +97,23 @@ char	*get_next_line(int fd)
 	t_fd_state			*state;
 	char				*line;
 
-	if (fd < 0 || BUFFER_SIZE <= 0)
+	if (fd < 0 || BUFFER_SIZE <= 0 || read(fd, 0, 0) < 0)
+	{
+		state = find_state(&states, fd);
+		if (state)
+			remove_state(&states, state);
 		return (NULL);
+	}
 	state = find_state(&states, fd);
 	if (!state)
 		return (NULL);
-	if (fill_until_newline(fd, state) < 0)
-	{
-		remove_state(&states, state);
-		return (NULL);
-	}
-	if (!state->head)
+	if (fill_until_newline(fd, state) < 0 || !state->head)
 	{
 		remove_state(&states, state);
 		return (NULL);
 	}
 	line = extract_line(&state->head, &state->tail);
-	if (!state->head && state->eof)
+	if ((!line && state->head) || (!state->head && state->eof))
 		remove_state(&states, state);
 	return (line);
 }
